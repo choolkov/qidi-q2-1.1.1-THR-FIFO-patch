@@ -1,0 +1,25 @@
+# Q2 THR V1.0.5 — LIS2DW FIFO fix (binary patch, 4 halfwords)
+# Base: QD_Q2_THR from Q2_V1.1.1.zip
+#   size 34780, sha256 e114de22c629167381b68eb6e477b2a8dc93ee98fb2fbdb3c828f95a224c8f8b
+#   load address 0x08005000, MCU KLP_MCU_THR_V1.0.5
+# Upstream fix: Klipper 6269dda56bb7 (sensor_lis2dw.c: fifo_empty = ((fifo & 0x3F) == 0))
+# Patched: size 34780, sha256 55e37585530c9d41eb185fa3903fc4063d00bc85613ce2610dbba8c564e69814
+#
+# Файл: QD_Q2_THR (файловое смещение = виртуальный адрес - 0x08005000)
+#   файл.смещение  адрес        было    стало   инструкции
+#   0x4394         0x08009394   3eb9 -> 3eb1   cbnz r6 -> cbz r6
+#                                              (спать только при пустом FIFO, будить при непустом)
+#   0x4398         0x08009398   1e72 -> 921a   strb r6,[r3,#8] -> subs r2,r2,r2 (r2 = 0)
+#   0x439a         0x0800939a   0122 -> 1a72   movs r2,#1 -> strb r2,[r3,#8]
+#                                              (SchedStatus.tasks_status = TS_REQUESTED = 0)
+#   0x439e         0x0800939e   1a70 -> 1e70   strb r2,[r3,#0] -> strb r6,[r3,#0]
+#                                              (lis2dw_wake.wake = не 0)
+#
+# Контекст после патча (arm-none-eabi-objdump -D -b binary -m arm -M force-thumb
+#   --adjust-vma=0x08005000):
+#   8009394: b13e      cbz   r6, 0x80093a6
+#   8009396: 4b13      ldr   r3, [pc, #76]   ; SchedStatus
+#   8009398: 1a92      subs  r2, r2, r2
+#   800939a: 721a      strb  r2, [r3, #8]
+#   800939c: 4b12      ldr   r3, [pc, #72]   ; lis2dw_wake
+#   800939e: 701e      strb  r6, [r3, #0]

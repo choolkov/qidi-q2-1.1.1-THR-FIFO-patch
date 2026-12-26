@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "patch_id": "q2-thr-lis2dw-fifo-v1",
+  "upstream_fix": "https://github.com/Klipper3d/klipper/commit/6269dda56bb7c08263153b18715d08e2d964bcab",
+  "stock_source": {
+    "archive": "Q2_V1.1.1.zip",
+    "url": "https://github.com/QIDITECH/QIDI_Q2/releases/download/Q2_V1.1.1/Q2_V1.1.1.zip",
+    "member": "QD_Q2_THR",
+    "size": 34780,
+    "stock_sha256": "e114de22c629167381b68eb6e477b2a8dc93ee98fb2fbdb3c828f95a224c8f8b"
+  },
+  "thr": {
+    "mcu_id": "KLP_MCU_THR_V1.0.5",
+    "load_address": "0x08005000",
+    "function": "lis2dw_query (compilation of sensor_lis2dw.c with inverted fifo_empty)",
+    "patches": [
+      {
+        "address": "0x08009394",
+        "offset": "0x4394",
+        "before": "3eb9",
+        "after": "3eb1",
+        "description": "cbnz r6 -> cbz r6: sleep only when FIFO count == 0, wake when nonempty"
+      },
+      {
+        "address": "0x08009398",
+        "offset": "0x4398",
+        "before": "1e72",
+        "after": "921a",
+        "description": "strb r6,[r3,#8] -> subs r2,r2,r2 (prepare zero for SchedStatus.tasks_status)"
+      },
+      {
+        "address": "0x0800939a",
+        "offset": "0x439a",
+        "before": "0122",
+        "after": "1a72",
+        "description": "movs r2,#1 -> strb r2,[r3,#8] (tasks_status = TS_REQUESTED = 0)"
+      },
+      {
+        "address": "0x0800939e",
+        "offset": "0x439e",
+        "before": "1a70",
+        "after": "1e70",
+        "description": "strb r2,[r3,#0] -> strb r6,[r3,#0] (lis2dw_wake.wake = nonzero)"
+      }
+    ],
+    "patched_sha256": "55e37585530c9d41eb185fa3903fc4063d00bc85613ce2610dbba8c564e69814"
+  },
+  "outputs": {
+    "thr": "QD_Q2_THR_1.0.5_TLTG_FIFO_v1.bin",
+    "report": "q2-thr-lis2dw-fifo-v1.report.json"
+  }
+}

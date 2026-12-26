@@ -1,0 +1,19 @@
+__pycache__/
+*.py[cod]
+*.bak
+*.orig
+*.rej
+*.log
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*~
+/tmp/
+
+# Официальный архив Q2_V1.1.1.zip и локальные заметки в git не добавляются.
+# Стоковый QD_Q2_THR и патченый бинарник включены в репозиторий (GPL-3.0),
+# см. NOTICE.md.
+Q2_V1.1.1.zip
+progress.md
+*-notes.md
